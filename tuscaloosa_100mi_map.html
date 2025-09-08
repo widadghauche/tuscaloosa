@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cities within 100 miles of Tuscaloosa, AL</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <style>
+      html, body, #map { height: 100%; margin: 0; }
+      .legend { background: white; padding: 8px 10px; border-radius: 6px; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+    </style>
+  </head>
+  <body>
+    <div id="map"></div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script>
+      const center = [33.2098407, -87.5691735];
+      const map = L.map('map').setView(center, 8);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(map);
+
+      // 100-mile radius circle (approx using meters)
+      const milesToMeters = (m) => m * 1609.344;
+      L.circle(center, { radius: milesToMeters(100), color: '#1f77b4', fill: false }).addTo(map);
+
+      // Center marker
+      L.marker(center).addTo(map).bindPopup("<b>Tuscaloosa, AL</b>");
+
+      // City markers
+      const cities = [{'city': 'Northport, AL', 'lat': 33.25389, 'lon': -87.59222, 'distance_miles': 3.3}, {'city': 'Moundville, AL', 'lat': 32.998521, 'lon': -87.626006, 'distance_miles': 15.0}, {'city': 'Centreville, AL', 'lat': 32.95, 'lon': -87.13444, 'distance_miles': 30.9}, {'city': 'Eutaw, AL', 'lat': 32.84056, 'lon': -87.88889, 'distance_miles': 31.5}, {'city': 'Aliceville, AL', 'lat': 33.12639, 'lon': -88.15444, 'distance_miles': 34.3}, {'city': 'Greensboro, AL', 'lat': 32.70222, 'lon': -87.59611, 'distance_miles': 35.1}, {'city': 'Bessemer, AL', 'lat': 33.41028, 'lon': -86.95528, 'distance_miles': 38.1}, {'city': 'Marion, AL', 'lat': 32.63278, 'lon': -87.31722, 'distance_miles': 42.5}, {'city': 'Hoover, AL', 'lat': 33.38639, 'lon': -86.805, 'distance_miles': 45.8}, {'city': 'Jasper, AL', 'lat': 33.842347, 'lon': -87.277174, 'distance_miles': 46.8}, {'city': 'Birmingham, AL', 'lat': 33.5175, 'lon': -86.80944, 'distance_miles': 48.7}, {'city': 'Demopolis, AL', 'lat': 32.5175, 'lon': -87.83639, 'distance_miles': 50.3}, {'city': 'Columbus, MS', 'lat': 33.50167, 'lon': -88.415, 'distance_miles': 52.8}, {'city': 'Livingston, AL', 'lat': 32.58722, 'lon': -88.18806, 'distance_miles': 56.0}, {'city': 'Clanton, AL', 'lat': 32.83972, 'lon': -86.62806, 'distance_miles': 60.2}, {'city': 'Selma, AL', 'lat': 32.41639, 'lon': -87.02472, 'distance_miles': 63.3}, {'city': 'Hamilton, AL', 'lat': 34.13528, 'lon': -87.98889, 'distance_miles': 68.3}, {'city': 'Starkville, MS', 'lat': 33.4625, 'lon': -88.82, 'distance_miles': 74.3}, {'city': 'Talladega, AL', 'lat': 33.43472, 'lon': -86.10139, 'distance_miles': 86.2}, {'city': 'Meridian, MS', 'lat': 32.37472, 'lon': -88.70417, 'distance_miles': 87.6}, {'city': 'Montgomery, AL', 'lat': 32.3675, 'lon': -86.3, 'distance_miles': 93.9}];
+      cities.forEach(c => {
+        const m = L.marker([c.lat, c.lon]).addTo(map);
+        m.bindPopup(`<b>${c.city}</b><br/>${c.distance_miles} miles from Tuscaloosa, AL`);
+      });
+
+      // Fit bounds to markers and circle
+      const group = new L.featureGroup([
+        L.circle(center, { radius: milesToMeters(100) }),
+        ...cities.map(c => L.marker([c.lat, c.lon]))
+      ]);
+      map.fitBounds(group.getBounds().pad(0.15));
+    </script>
+  </body>
+</html>
